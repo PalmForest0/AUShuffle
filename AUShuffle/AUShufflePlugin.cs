@@ -22,4 +22,10 @@ public partial class AUShufflePlugin : BasePlugin
 
         Log = base.Log;
     }
+
+    public override bool Unload()
+    {
+        Harmony.UnpatchSelf();
+        return base.Unload();
+    }
 }
