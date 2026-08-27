@@ -1,15 +1,46 @@
-﻿using UnityEngine;
+﻿using AUShuffle.Core;
+using System.Linq;
+using UnityEngine;
 
 namespace AUShuffle.Modifiers;
 
-internal class TaskShuffleModifier : BaseModifier
+internal sealed class TaskShuffleModifier : BaseModifier
 {
     public override string Name { get; } = "Task Shuffle";
     public override string Description { get; } = "Shuffles the console locations of most tasks on the map.";
     public override Color Color { get; } = Color.green;
 
+    private static readonly TaskTypes[] s_exceptedTaskTypes =
+    [
+        TaskTypes.RestoreOxy,
+        TaskTypes.ResetReactor,
+        TaskTypes.FixComms,
+        TaskTypes.FixLights,
+        TaskTypes.SubmitScan
+    ];
+
     public override void OnShipStatusBegin(ShipStatus ship)
     {
-        
+        var consoles = ship.AllConsoles.Where(IsValidTaskConsole).ToList();
+        var swapped = consoles.Select(c => (c.TaskTypes, c.ValidTasks, c.ConsoleId)).ToList();
+
+        // Fisher-Yates shuffle to swap all the console datas
+        for (int i = swapped.Count - 1; i > 0; i--)
+        {
+            int j = ModifierManager.Random.Next(i + 1);
+            (swapped[i], swapped[j]) = (swapped[j], swapped[i]);
+        }
+
+        // Assign the shuffled data back to the consoles
+        for (int i = 0; i < consoles.Count; i++)
+        {
+            consoles[i].TaskTypes = swapped[i].TaskTypes;
+            consoles[i].ValidTasks = swapped[i].ValidTasks;
+            consoles[i].ConsoleId = swapped[i].ConsoleId;
+        }
     }
+
+    private static bool IsValidTaskConsole(Console console)
+        => (console.TaskTypes.Count > 0 || console.ValidTasks.Count > 0) && 
+        !console.TaskTypes.Any(s_exceptedTaskTypes.Contains);
 }

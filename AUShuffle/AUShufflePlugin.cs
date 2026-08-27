@@ -6,7 +6,7 @@ using Reactor.Utilities;
 
 namespace AUShuffle;
 
-[BepInAutoPlugin]
+[BepInAutoPlugin("dev.palmforest.aushuffle", "AUShuffle", "1.0")]
 [BepInProcess("Among Us.exe")]
 [BepInDependency(ReactorPlugin.Id)]
 public partial class AUShufflePlugin : BasePlugin
