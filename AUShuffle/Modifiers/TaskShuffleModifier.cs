@@ -8,9 +8,9 @@ internal sealed class TaskShuffleModifier : BaseModifier
 {
     public override string Name { get; } = "Task Shuffle";
     public override string Description { get; } = "Shuffles the console locations of most tasks on the map.";
-    public override Color Color { get; } = Color.green;
+    public override Color Color { get; } = Color.yellow;
 
-    private static readonly TaskTypes[] s_exceptedTaskTypes =
+    private static readonly TaskTypes[] ExceptedTaskTypes =
     [
         TaskTypes.RestoreOxy,
         TaskTypes.ResetReactor,
@@ -24,7 +24,7 @@ internal sealed class TaskShuffleModifier : BaseModifier
         var consoles = ship.AllConsoles.Where(IsValidTaskConsole).ToList();
         var swapped = consoles.Select(c => (c.TaskTypes, c.ValidTasks, c.ConsoleId)).ToList();
 
-        // Fisher-Yates shuffle to swap all the console datas
+        // Fisher-Yates shuffle to swap the data of all consoles
         for (int i = swapped.Count - 1; i > 0; i--)
         {
             int j = ModifierManager.Random.Next(i + 1);
@@ -42,5 +42,5 @@ internal sealed class TaskShuffleModifier : BaseModifier
 
     private static bool IsValidTaskConsole(Console console)
         => (console.TaskTypes.Count > 0 || console.ValidTasks.Count > 0) && 
-        !console.TaskTypes.Any(s_exceptedTaskTypes.Contains);
+        !console.TaskTypes.Any(ExceptedTaskTypes.Contains);
 }

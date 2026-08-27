@@ -18,13 +18,17 @@ internal sealed class ModifierManager
         new TaskShuffleModifier()
     ];
 
-    public static void Initialise()
-    {
-        Instance = new ModifierManager();   
-    }
+    public static void Initialise() => Instance = new ModifierManager();
 
     private ModifierManager()
     {
+        // TODO: Replace with random modifier selection logic
+        ActiveModifiers.AddRange(Modifiers);
+            
+        AUShufflePlugin.Log.LogMessage("Selected the following modifiers:");
+        AUShufflePlugin.Log.LogMessage("====================================");
         
+        foreach (var mod in ActiveModifiers)
+            AUShufflePlugin.Log.LogMessage($"{mod.Name}:\t{mod.Description}");
     }
 }
