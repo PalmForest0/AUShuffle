@@ -8,5 +8,5 @@ internal abstract class BaseModifier
     public abstract string Description { get; }
     public abstract Color Color { get; }
 
-    public virtual void OnShipStatusBegin(ShipStatus ship) { }    
+    public virtual void OnShipStatusBegin(ShipStatus ship) { }
 }

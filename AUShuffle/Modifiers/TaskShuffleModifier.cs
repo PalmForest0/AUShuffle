@@ -1,4 +1,5 @@
-﻿using AUShuffle.Core;
+﻿using System.Collections.Generic;
+using AUShuffle.Core;
 using System.Linq;
 using UnityEngine;
 
@@ -10,6 +11,8 @@ internal sealed class TaskShuffleModifier : BaseModifier
     public override string Description { get; } = "Shuffles the console locations of most tasks on the map.";
     public override Color Color { get; } = Color.yellow;
 
+    private readonly Dictionary<TaskTypes, Minigame> _minigamesByType = new ();
+    
     private static readonly TaskTypes[] ExceptedTaskTypes =
     [
         TaskTypes.RestoreOxy,
@@ -21,26 +24,32 @@ internal sealed class TaskShuffleModifier : BaseModifier
 
     public override void OnShipStatusBegin(ShipStatus ship)
     {
-        var consoles = ship.AllConsoles.Where(IsValidTaskConsole).ToList();
-        var swapped = consoles.Select(c => (c.TaskTypes, c.ValidTasks, c.ConsoleId)).ToList();
-
-        // Fisher-Yates shuffle to swap the data of all consoles
-        for (int i = swapped.Count - 1; i > 0; i--)
+        var allTasks = ship.CommonTasks.Concat(ship.ShortTasks).Concat(ship.LongTasks);
+    
+        foreach (var task in allTasks)
+            _minigamesByType.TryAdd(task.TaskType, task.MinigamePrefab);
+    
+        var minigames = _minigamesByType.Values.ToList();
+    
+        foreach (var type in _minigamesByType.Keys.ToList())
+            _minigamesByType[type] = minigames[ModifierManager.Random.Next(minigames.Count)];
+        
+        foreach (var player in PlayerControl.AllPlayerControls)
         {
-            int j = ModifierManager.Random.Next(i + 1);
-            (swapped[i], swapped[j]) = (swapped[j], swapped[i]);
-        }
+            foreach (var task in player.myTasks)
+            {
+                var normTask = task.TryCast<NormalPlayerTask>();
+                
+                if (normTask is null || ExceptedTaskTypes.Contains(task.TaskType))
+                    continue;
 
-        // Assign the shuffled data back to the consoles
-        for (int i = 0; i < consoles.Count; i++)
-        {
-            consoles[i].TaskTypes = swapped[i].TaskTypes;
-            consoles[i].ValidTasks = swapped[i].ValidTasks;
-            consoles[i].ConsoleId = swapped[i].ConsoleId;
+                var minigame = _minigamesByType.GetValueOrDefault(task.TaskType);
+                
+                if(minigame && minigame is not null)
+                {
+                    normTask.MinigamePrefab = minigame;
+                }
+            }
         }
     }
-
-    private static bool IsValidTaskConsole(Console console)
-        => (console.TaskTypes.Count > 0 || console.ValidTasks.Count > 0) && 
-        !console.TaskTypes.Any(ExceptedTaskTypes.Contains);
 }
