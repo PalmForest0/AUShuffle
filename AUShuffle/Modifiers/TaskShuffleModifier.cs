@@ -63,8 +63,31 @@ internal sealed class TaskShuffleModifier : BaseModifier
             consoles[i].ConsoleId = swapped[i].ConsoleId;
             consoles[i].Room = swapped[i].Room;
         }
+
+        Coroutines.Start(CoUpdateTasksText(ship, consoleRooms));
     }
 
+    private static IEnumerator CoUpdateTasksText(ShipStatus ship, Dictionary<Console, SystemTypes> consoleRooms)
+    {
+        yield return new WaitUntil((Func<bool>)(() => PlayerControl.LocalPlayer.myTasks is not null && PlayerControl.LocalPlayer.myTasks.Count > 0));
+        var tasks = PlayerControl.LocalPlayer.myTasks;
+
+        foreach (var task in tasks)
+        {
+            var normTask = task.TryCast<NormalPlayerTask>();
+            if (normTask is null || ExceptedTaskTypes.Contains(normTask.TaskType))
+                continue;
+
+            var console = consoleRooms.Keys.FirstOrDefault(normTask.ValidConsole);
+
+            if (console is null)
+                continue;
+            
+            normTask.StartAt = consoleRooms[console];
+            normTask.LocationDirty = true;
+        }
+    }
+    
     private static bool IsValidTaskConsole(Console console)
         => (console.TaskTypes.Count > 0 || console.ValidTasks.Count > 0) &&
            !console.TaskTypes.Any(ExceptedTaskTypes.Contains);
