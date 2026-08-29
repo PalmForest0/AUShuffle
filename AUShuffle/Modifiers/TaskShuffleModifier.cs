@@ -1,7 +1,12 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections;
+using System.Collections.Generic;
 using AUShuffle.Core;
 using System.Linq;
+using Reactor.Networking.Attributes;
+using Reactor.Utilities;
 using UnityEngine;
+using Random = System.Random;
 
 namespace AUShuffle.Modifiers;
 
@@ -17,19 +22,36 @@ internal sealed class TaskShuffleModifier : BaseModifier
         TaskTypes.ResetReactor,
         TaskTypes.FixComms,
         TaskTypes.FixLights,
-        TaskTypes.SubmitScan
+        TaskTypes.ResetSeismic,
+        TaskTypes.StopCharles,
+        TaskTypes.SubmitScan,
+        TaskTypes.UploadData
+        
     ];
 
     public override void OnShipStatusBegin(ShipStatus ship)
     {
+        if (!AmongUsClient.Instance.AmHost)
+            return;
         
+        RpcShuffleConsoles(ship, Environment.TickCount);
+    }
+
+    [MethodRpc((uint)AUShuffleRpc.ShuffleConsoles)]
+    private static void RpcShuffleConsoles(ShipStatus ship, int seed)
+    {
+        if (PlayerControl.LocalPlayer.Data.Role.IsImpostor)
+            return;
+        
+        var rand = new Random(seed);
         var consoles = ship.AllConsoles.Where(IsValidTaskConsole).ToList();
+        var consoleRooms = consoles.ToDictionary(c => c, c => c.Room);
         var swapped = consoles.Select(c => (c.TaskTypes, c.ValidTasks, c.ConsoleId, c.Room)).ToList();
 
         // Fisher-Yates shuffle to swap the data of all consoles
         for (int i = swapped.Count - 1; i > 0; i--)
         {
-            int j = ModifierManager.Random.Next(i + 1);
+            int j = rand.Next(i + 1);
             (swapped[i], swapped[j]) = (swapped[j], swapped[i]);
         }
 
