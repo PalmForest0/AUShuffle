@@ -17,12 +17,13 @@ internal sealed class ModifierManager
     public static bool Active => Instance is not null;
     public static ModifierManager? Instance { get; private set; }
 
-    public int ActiveModifierCount { get; private set; } = 2;
+    public int ActiveModifierCount { get; private set; } = 3;
     public List<BaseModifier> ActiveModifiers { get; } = [];
     public List<BaseModifier> Modifiers { get; } =
     [
         new TaskShuffleModifier(),
         new PlayerSpeedModifier(),
+        new PlayerColorModifier(),
     ];
 
     private ModifierManager() { }
