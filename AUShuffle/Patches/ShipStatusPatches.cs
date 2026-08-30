@@ -10,7 +10,7 @@ internal static class ShipStatusPatches
     [HarmonyPostfix]
     private static void ShipStatus_Awake_Postfix(ShipStatus __instance)
     {
-        ModifierManager.Initialise();
+        ModifierManager.Initialise(__instance);
     }
     
     [HarmonyPatch(typeof(ShipStatus), nameof(ShipStatus.Begin))]

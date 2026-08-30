@@ -1,6 +1,13 @@
-﻿using AUShuffle.Modifiers;
+﻿using System;
+using System.Collections;
+using AUShuffle.Modifiers;
 using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
+using System.Linq;
+using Reactor.Networking.Attributes;
+using Reactor.Utilities;
+using UnityEngine;
+using Random = System.Random;
 
 namespace AUShuffle.Core;
 
@@ -10,23 +17,35 @@ internal sealed class ModifierManager
     public static bool Active => Instance is not null;
     public static ModifierManager? Instance { get; private set; }
 
+    public int ActiveModifierCount { get; private set; } = 2;
     public List<BaseModifier> ActiveModifiers { get; } = [];
     public List<BaseModifier> Modifiers { get; } =
     [
-        new TaskShuffleModifier()
+        new TaskShuffleModifier(),
+        new PlayerSpeedModifier(),
     ];
 
-    public static void Initialise() => Instance = new ModifierManager();
-
-    private ModifierManager()
+    private ModifierManager() { }
+    
+    public static void Initialise(ShipStatus ship)
     {
-        // TODO: Replace with random modifier selection logic
-        ActiveModifiers.AddRange(Modifiers);
-            
-        AUShufflePlugin.Log.LogMessage("Selected the following modifiers:");
-        AUShufflePlugin.Log.LogMessage("====================================");
+        Instance = new ModifierManager();
         
-        foreach (var mod in ActiveModifiers)
-            AUShufflePlugin.Log.LogMessage($"{mod.Name}:\t{mod.Description}");
+        if (AmongUsClient.Instance.AmHost)
+            RpcSelectModifiers(ship, Environment.TickCount, Instance.ActiveModifierCount);
+    }
+    
+    [MethodRpc((uint)AUShuffleRpc.SelectModifiers)]
+    private static void RpcSelectModifiers(ShipStatus ship, int seed, int count)
+    {
+        Coroutines.Start(CoSelectModifiers(seed, count));
+    }
+    
+    private static IEnumerator CoSelectModifiers(int seed, int count)
+    {
+        yield return new WaitUntil((Func<bool>)(() => Active));
+        
+        var rand = new Random(seed);
+        Instance!.ActiveModifiers.AddRange(Instance.Modifiers.OrderBy(x => rand.Next()).Take(count));
     }
 }
