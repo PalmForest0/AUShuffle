@@ -36,7 +36,7 @@ internal sealed class TaskShuffleModifier : BaseModifier
         RpcShuffleConsoles(ship, Environment.TickCount);
     }
 
-    [MethodRpc((byte)AUShuffleRpc.ShuffleConsoles)]
+    [MethodRpc((uint)AUShuffleRpc.ShuffleConsoles)]
     private static void RpcShuffleConsoles(ShipStatus ship, int seed)
     {
         if (PlayerControl.LocalPlayer.Data.Role.IsImpostor)

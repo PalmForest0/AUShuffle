@@ -33,7 +33,7 @@ internal sealed class ModifierManager
         AUShufflePlugin.Log.LogMessage("ModifierManager initialised during ShipStatus.Begin.");
     }
     
-    [MethodRpc((byte)AUShuffleRpc.SelectModifiers)]
+    [MethodRpc((uint)AUShuffleRpc.SelectModifiers)]
     public static void RpcSelectModifiers(ShipStatus ship, int seed, int count)
     {
         Coroutines.Start(CoSelectModifiers(seed, count));
@@ -43,15 +43,8 @@ internal sealed class ModifierManager
     {
         yield return new WaitUntil((Func<bool>)(() => Active));
 
-        var target = Instance!;
-        AUShufflePlugin.Log.LogMessage($"[ModifierManager] Coroutine populating instance {target.GetHashCode()}");
-
         var rand = new System.Random(seed);
-        target.ActiveModifiers.AddRange(target.Modifiers.OrderBy(x => rand.Next()).Take(count));
-
-        AUShufflePlugin.Log.LogMessage(
-            $"[ModifierManager] Populated instance {target.GetHashCode()} with {target.ActiveModifiers.Count} entries. " +
-            $"Current live Instance is {Instance?.GetHashCode()}");
+        Instance!.ActiveModifiers.AddRange(Instance.Modifiers.OrderBy(x => rand.Next()).Take(count));
     }
 
     public string UpdateTaskPanelText(string originalText)
@@ -69,6 +62,6 @@ internal sealed class ModifierManager
             ? firstLine
             : $"{firstLine}\n{remainingLines}";
 
-        return $"<color=#00DD00FF>Active Modifiers: {modifierText}</color>\n{originalText}";
+        return $"<color=#00DD00FF>Modifiers: {modifierText}</color>\n{originalText}";
     }
 }

@@ -1,8 +1,8 @@
 ﻿namespace AUShuffle.Core;
 
-public enum AUShuffleRpc : byte
+public enum AUShuffleRpc : uint
 {
-    SelectModifiers = 167,
-    ShuffleConsoles = 168,
-    SetPlayerSpeed = 169,
+    SelectModifiers = 34562,
+    ShuffleConsoles = 76538,
+    SetPlayerSpeed = 98231,
 }
