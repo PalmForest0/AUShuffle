@@ -23,7 +23,7 @@ internal sealed class PlayerSpeedModifier : BaseModifier
             RpcSetPlayerSpeed(player, (float)(MinSpeed + rand.NextDouble() * (MaxSpeed - MinSpeed)));
     }
     
-    [MethodRpc((uint)AUShuffleRpc.SetPlayerSpeed)]
+    [MethodRpc((byte)AUShuffleRpc.SetPlayerSpeed)]
     private static void RpcSetPlayerSpeed(PlayerControl player, float speed)
     {
         player.MyPhysics.Speed = speed;

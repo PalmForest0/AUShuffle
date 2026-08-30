@@ -1,10 +1,11 @@
-﻿using AUShuffle.Core;
+﻿using System;
+using AUShuffle.Core;
 using HarmonyLib;
 
 namespace AUShuffle.Patches;
 
 [HarmonyPatch]
-internal static class ShipStatusPatches
+internal static class ShipStatusPatche
 {
     [HarmonyPatch(typeof(ShipStatus), nameof(ShipStatus.Awake))]
     [HarmonyPostfix]
@@ -17,8 +18,13 @@ internal static class ShipStatusPatches
     [HarmonyPostfix]
     private static void ShipStatus_Begin_Postfix(ShipStatus __instance)
     {
-        if (!ModifierManager.Active)
+        if(!ModifierManager.Active)
             return;
+        
+        if (AmongUsClient.Instance.AmHost)
+        {
+            ModifierManager.RpcSelectModifiers(__instance, Environment.TickCount, ModifierManager.Instance.ActiveModifierCount);
+        }
 
         foreach (var mod in ModifierManager.Instance.ActiveModifiers)
             mod.OnShipStatusBegin(__instance);

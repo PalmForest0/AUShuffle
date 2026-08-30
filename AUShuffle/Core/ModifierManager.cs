@@ -7,7 +7,6 @@ using System.Linq;
 using Reactor.Networking.Attributes;
 using Reactor.Utilities;
 using UnityEngine;
-using Random = System.Random;
 
 namespace AUShuffle.Core;
 
@@ -31,13 +30,11 @@ internal sealed class ModifierManager
     public static void Initialise(ShipStatus ship)
     {
         Instance = new ModifierManager();
-        
-        if (AmongUsClient.Instance.AmHost)
-            RpcSelectModifiers(ship, Environment.TickCount, Instance.ActiveModifierCount);
+        AUShufflePlugin.Log.LogMessage("ModifierManager initialised during ShipStatus.Begin.");
     }
     
-    [MethodRpc((uint)AUShuffleRpc.SelectModifiers)]
-    private static void RpcSelectModifiers(ShipStatus ship, int seed, int count)
+    [MethodRpc((byte)AUShuffleRpc.SelectModifiers)]
+    public static void RpcSelectModifiers(ShipStatus ship, int seed, int count)
     {
         Coroutines.Start(CoSelectModifiers(seed, count));
     }
@@ -45,8 +42,33 @@ internal sealed class ModifierManager
     private static IEnumerator CoSelectModifiers(int seed, int count)
     {
         yield return new WaitUntil((Func<bool>)(() => Active));
-        
-        var rand = new Random(seed);
-        Instance!.ActiveModifiers.AddRange(Instance.Modifiers.OrderBy(x => rand.Next()).Take(count));
+
+        var target = Instance!;
+        AUShufflePlugin.Log.LogMessage($"[ModifierManager] Coroutine populating instance {target.GetHashCode()}");
+
+        var rand = new System.Random(seed);
+        target.ActiveModifiers.AddRange(target.Modifiers.OrderBy(x => rand.Next()).Take(count));
+
+        AUShufflePlugin.Log.LogMessage(
+            $"[ModifierManager] Populated instance {target.GetHashCode()} with {target.ActiveModifiers.Count} entries. " +
+            $"Current live Instance is {Instance?.GetHashCode()}");
+    }
+
+    public string UpdateTaskPanelText(string originalText)
+    {
+        var modifiers = ActiveModifiers.Select(m => m.Name).ToList();
+
+        string firstLine = string.Join(", ", modifiers.Take(2));
+        string remainingLines = string.Join("\n",
+            modifiers.Skip(2)
+                .Chunk(3)
+                .Select(chunk => string.Join(", ", chunk))
+        );
+
+        string modifierText = string.IsNullOrEmpty(remainingLines)
+            ? firstLine
+            : $"{firstLine}\n{remainingLines}";
+
+        return $"<color=#00DD00FF>Active Modifiers: {modifierText}</color>\n{originalText}";
     }
 }
