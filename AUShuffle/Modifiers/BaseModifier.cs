@@ -1,6 +1,4 @@
-﻿using UnityEngine;
-
-namespace AUShuffle.Modifiers;
+﻿namespace AUShuffle.Modifiers;
 
 internal abstract class BaseModifier
 {
