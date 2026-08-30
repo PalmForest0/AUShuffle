@@ -1,11 +1,14 @@
 ﻿using System;
+using System.Collections;
 using AUShuffle.Core;
 using HarmonyLib;
+using Reactor.Utilities;
+using UnityEngine;
 
 namespace AUShuffle.Patches;
 
 [HarmonyPatch]
-internal static class ShipStatusPatche
+internal static class ShipStatusPatches
 {
     [HarmonyPatch(typeof(ShipStatus), nameof(ShipStatus.Awake))]
     [HarmonyPostfix]
@@ -26,7 +29,14 @@ internal static class ShipStatusPatche
             ModifierManager.RpcSelectModifiers(__instance, Environment.TickCount, ModifierManager.Instance.ActiveModifierCount);
         }
 
-        foreach (var mod in ModifierManager.Instance.ActiveModifiers)
-            mod.OnShipStatusBegin(__instance);
+        Coroutines.Start(CoModifiersShipStatusBegin(__instance));
+    }
+
+    private static IEnumerator CoModifiersShipStatusBegin(ShipStatus ship)
+    {
+        yield return new WaitUntil((Func<bool>) (() => ModifierManager.Active && ModifierManager.Instance.ActiveModifierCount > 0));
+        
+        foreach (var mod in ModifierManager.Instance!.ActiveModifiers)
+            mod.OnShipStatusBegin(ship);
     }
 }

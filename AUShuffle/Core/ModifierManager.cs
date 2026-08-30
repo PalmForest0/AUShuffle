@@ -16,7 +16,7 @@ internal sealed class ModifierManager
     public static bool Active => Instance is not null;
     public static ModifierManager? Instance { get; private set; }
 
-    public int ActiveModifierCount { get; private set; } = 3;
+    public int ActiveModifierCount { get; private set; } = 2;
     public List<BaseModifier> ActiveModifiers { get; } = [];
     public List<BaseModifier> Modifiers { get; } =
     [
@@ -30,7 +30,7 @@ internal sealed class ModifierManager
     public static void Initialise(ShipStatus ship)
     {
         Instance = new ModifierManager();
-        AUShufflePlugin.Log.LogMessage("ModifierManager initialised during ShipStatus.Begin.");
+        AUShufflePlugin.Log.LogMessage("[ModifierManager] Successfully initialised ModifierManager instance.");
     }
     
     [MethodRpc((uint)AUShuffleRpc.SelectModifiers)]
@@ -62,6 +62,6 @@ internal sealed class ModifierManager
             ? firstLine
             : $"{firstLine}\n{remainingLines}";
 
-        return $"<color=#00DD00FF>Modifiers: {modifierText}</color>\n{originalText}";
+        return $"<color=#32DE8AFF>Modifiers: {modifierText}</color>\n{originalText}";
     }
 }
