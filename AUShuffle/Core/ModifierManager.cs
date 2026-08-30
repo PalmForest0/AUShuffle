@@ -15,8 +15,8 @@ internal sealed class ModifierManager
     [MemberNotNullWhen(true, nameof(Instance))]
     public static bool Active => Instance is not null;
     public static ModifierManager? Instance { get; private set; }
-
-    public int ActiveModifierCount { get; private set; } = 4;
+    
+    public int ActiveModifierCount { get; private set; } = 3;
     public List<BaseModifier> ActiveModifiers { get; } = [];
     public List<BaseModifier> Modifiers { get; } =
     [
@@ -24,6 +24,8 @@ internal sealed class ModifierManager
         new PlayerSpeedModifier(),
         new PlayerColorModifier(),
         new FlashlightModifier(),
+        new PlayerScaleModifier(),
+        new PlayerCosmeticsModifier(),
     ];
 
     private ModifierManager() { }

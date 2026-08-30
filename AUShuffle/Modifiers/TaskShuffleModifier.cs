@@ -89,5 +89,6 @@ internal sealed class TaskShuffleModifier : BaseModifier
     
     private static bool IsValidTaskConsole(Console console)
         => (console.TaskTypes.Count > 0 || console.ValidTasks.Count > 0) &&
-           !console.TaskTypes.Any(ExceptedTaskTypes.Contains);
+           !console.TaskTypes.Any(ExceptedTaskTypes.Contains) &&
+           !console.ValidTasks.Any(vt => ExceptedTaskTypes.Contains(vt.taskType));
 }

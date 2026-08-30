@@ -6,8 +6,8 @@ namespace AUShuffle.Modifiers;
 
 internal sealed class PlayerSpeedModifier : BaseModifier
 {
-    private const float MinSpeed = 0.75f;
-    private const float MaxSpeed = 3.75f;
+    private const float MinSpeed = 0.8f;
+    private const float MaxSpeed = 3.7f;
     
     public override string Name { get; } = "Random Speed";
     public override string Description { get; } = "Randomises every player's speed within a certain range.";
