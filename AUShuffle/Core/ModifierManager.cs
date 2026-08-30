@@ -16,13 +16,14 @@ internal sealed class ModifierManager
     public static bool Active => Instance is not null;
     public static ModifierManager? Instance { get; private set; }
 
-    public int ActiveModifierCount { get; private set; } = 2;
+    public int ActiveModifierCount { get; private set; } = 4;
     public List<BaseModifier> ActiveModifiers { get; } = [];
     public List<BaseModifier> Modifiers { get; } =
     [
         new TaskShuffleModifier(),
         new PlayerSpeedModifier(),
         new PlayerColorModifier(),
+        new FlashlightModifier(),
     ];
 
     private ModifierManager() { }
@@ -44,8 +45,13 @@ internal sealed class ModifierManager
         yield return new WaitUntil((Func<bool>)(() => Active));
 
         var rand = new System.Random(seed);
-        Instance!.ActiveModifiers.AddRange(Instance.Modifiers.OrderBy(x => rand.Next()).Take(count));
+        
+        Instance!.ActiveModifiers.Clear();
+        Instance.ActiveModifiers.AddRange(Instance.Modifiers.OrderBy(x => rand.Next()).Take(count));
     }
+
+    public static bool HasActiveModifier<T>() where T : BaseModifier => Instance?.ActiveModifiers.Any(modifier => modifier is T) ?? false;
+    public bool HasModifier<T>() where T : BaseModifier => ActiveModifiers.Any(modifier => modifier is T);
 
     public string UpdateTaskPanelText(string originalText)
     {

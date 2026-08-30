@@ -9,7 +9,7 @@ internal sealed class PlayerSpeedModifier : BaseModifier
     private const float MinSpeed = 0.75f;
     private const float MaxSpeed = 3.75f;
     
-    public override string Name { get; } = "Speed Shuffle";
+    public override string Name { get; } = "Random Speed";
     public override string Description { get; } = "Randomises every player's speed within a certain range.";
 
     public override void OnShipStatusBegin(ShipStatus ship)

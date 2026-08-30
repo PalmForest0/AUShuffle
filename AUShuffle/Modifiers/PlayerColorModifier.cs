@@ -5,7 +5,7 @@ namespace AUShuffle.Modifiers;
 
 internal sealed class PlayerColorModifier : BaseModifier
 {
-    public override string Name { get; } = "Colour Shuffle";
+    public override string Name { get; } = "Random Colors";
     public override string Description { get; } = "Randomises every player's cosmetic colour";
 
     public override void OnShipStatusBegin(ShipStatus ship)
